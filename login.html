@@ -1,70 +1,63 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101820">
+  <meta name="theme-color" content="#111827">
   <title>Anmelden — GOPASS!</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="login.css?v=20261225-1">
 </head>
-<body>
-  <header class="topbar">
-    <a class="logo" href="index.html">GO<span>PASS!</span></a>
-    <div class="official">THE GEM DIPLOMATIC NATION</div>
+<body class="login-page">
+  <header class="login-topbar">
+    <a class="brand" href="index.html" aria-label="GOPASS!">
+      <img class="brand-full" src="GOPASS!fullversion.svg" alt="GOPASS!">
+      <img class="brand-mini" src="GOPASS!miniversion.svg" alt="GOPASS!">
+    </a>
+    <div class="topbar-right">
+      <span class="official">THE GEM DIPLOMATIC NATION</span>
+      <div class="language-switch" aria-label="Language">
+        <button type="button" class="language-button active" data-lang="de" aria-pressed="true">DE</button>
+        <span>/</span>
+        <button type="button" class="language-button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
 
-  <main>
+  <main class="login-main">
     <section class="login-card">
-      <div class="login-icon">✦</div>
-      <div class="eyebrow">GEM CITIZEN ACCESS</div>
-      <h1>Anmelden</h1>
-      <p class="description">
-        Melde dich mit deinen registrierten GOPASS!-Zugangsdaten an.
-      </p>
+      <div class="card-mark" aria-hidden="true">✦</div>
+      <div class="eyebrow" data-i18n="eyebrow">GEM CITIZEN ACCESS</div>
+      <h1 data-i18n="title">Willkommen zurück.</h1>
+      <p class="description" data-i18n="description">Melde dich mit deinem registrierten GOPASS!-Konto an.</p>
 
       <form id="loginForm">
-        <label for="loginMethod">Anmeldemethode</label>
+        <label for="loginMethod" data-i18n="methodLabel">Anmeldemethode</label>
         <select id="loginMethod">
-          <option value="gemid">GEM-ID Codex</option>
-          <option value="email">E-Mail-Adresse</option>
+          <option value="email" data-i18n="emailOption">E-Mail-Adresse</option>
+          <option value="gemid" data-i18n="gemidOption">GEM-ID Codex</option>
         </select>
 
-        <label for="identifier" id="identifierLabel">GEM-ID Codex</label>
-        <input
-          id="identifier"
-          type="text"
-          placeholder="GEM-ID Codex eingeben"
-          autocomplete="username"
-          required
-        >
+        <label for="identifier" id="identifierLabel" data-i18n="emailLabel">E-Mail-Adresse</label>
+        <input id="identifier" type="email" placeholder="E-Mail-Adresse eingeben" autocomplete="username" required>
 
-        <label for="password">Passwort</label>
-        <input
-          id="password"
-          type="password"
-          placeholder="Passwort eingeben"
-          autocomplete="current-password"
-          required
-        >
+        <label for="password" data-i18n="passwordLabel">Passwort</label>
+        <input id="password" type="password" placeholder="Passwort eingeben" autocomplete="current-password" required>
 
-        <button type="submit">Anmelden <span>→</span></button>
-        <p id="loginMessage" role="status"></p>
+        <button class="submit-button" type="submit"><span data-i18n="submit">Anmelden</span><span aria-hidden="true">→</span></button>
+        <p id="loginMessage" role="status" aria-live="polite"></p>
       </form>
 
-      <div class="access-note">
-        Ausschließlich für registrierte GEM-Bürger.
-      </div>
-      <a class="back-link" href="index.html">← Zurück zur Startseite</a>
+      <div class="access-note" data-i18n="access">Ausschließlich für registrierte GEM-Bürger.</div>
+      <a class="back-link" href="index.html" data-i18n="back">← Zurück zur Startseite</a>
     </section>
   </main>
 
-  <footer>
+  <footer class="login-footer">
     <span>GOPASS! SYSTEM</span>
     <span>© THE GEM DIPLOMATIC NATION</span>
   </footer>
 
-  <script type="module" src="login.js?v=20261225-3"></script>
+  <script type="module" src="login.js?v=20261225-4"></script>
 </body>
 </html>
