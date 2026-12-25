@@ -5,7 +5,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
   doc,
-  getDoc
+  getDocFromServer
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const loginMethod = document.getElementById("loginMethod");
@@ -46,7 +46,7 @@ loginForm.addEventListener("submit", async (event) => {
   try {
     const credential = await signInWithEmailAndPassword(auth, email, password);
     const citizenRef = doc(db, "citizens", credential.user.uid);
-    const citizenSnapshot = await getDoc(citizenRef);
+    const citizenSnapshot = await getDocFromServer(citizenRef);
 
     if (!citizenSnapshot.exists()) {
       console.error("GOPASS citizen document not found", {
