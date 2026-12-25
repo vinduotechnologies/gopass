@@ -48,16 +48,26 @@ loginForm.addEventListener("submit", async (event) => {
     const citizenRef = doc(db, "citizens", credential.user.uid);
     const citizenSnapshot = await getDoc(citizenRef);
 
-    const citizen = citizenSnapshot.exists() ? citizenSnapshot.data() : null;
-    const isApproved =
-      citizen &&
-      citizen.gemCitizen === true &&
-      citizen.status === "approved";
-
-    if (!isApproved) {
+    if (!citizenSnapshot.exists()) {
       await signOut(auth);
       loginMessage.textContent =
-        "Kein GOPASS!-Zugang: Dieses Konto ist nicht als GEM-Bürger freigegeben. Bitte wende dich an die GEM Identity Administration.";
+        "Freigabeprüfung: Für dieses Firebase-Konto wurde kein Dokument in citizens gefunden. Bitte prüfe die Dokument-ID.";
+      return;
+    }
+
+    const citizen = citizenSnapshot.data();
+    const hasCitizenFlag = citizen.gemCitizen === true;
+    const hasApprovedStatus = citizen.status === "approved";
+
+    if (!hasCitizenFlag || !hasApprovedStatus) {
+      console.error("GOPASS citizen authorization mismatch", {
+        gemCitizenIsBooleanTrue: hasCitizenFlag,
+        statusIsApproved: hasApprovedStatus,
+        availableFieldNames: Object.keys(citizen)
+      });
+      await signOut(auth);
+      loginMessage.textContent =
+        "Freigabeprüfung: Das Bürgerdokument wurde gefunden, aber gemCitizen muss Boolean true und status muss exakt approved (String) sein. Details stehen in der Browser-Konsole.";
       return;
     }
 
