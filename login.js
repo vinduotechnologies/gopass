@@ -63,19 +63,25 @@ loginForm.addEventListener("submit", async (event) => {
     }
 
     const citizen = citizenSnapshot.data();
-    const hasCitizenFlag = citizen.gemCitizen === true;
+    // Accept the original singular field and the earlier plural spelling.
+    const citizenFlagValue = citizen.gemCitizen ?? citizen.gemCitizens;
+    const hasCitizenFlag = citizenFlagValue === true;
     const hasApprovedStatus = citizen.status === "approved";
 
     if (!hasCitizenFlag || !hasApprovedStatus) {
       console.error("GOPASS citizen authorization mismatch", {
-        gemCitizenIsBooleanTrue: hasCitizenFlag,
-        statusIsApproved: hasApprovedStatus,
+        projectId: db.app.options.projectId,
+        authUid: credential.user.uid,
+        documentPath: citizenRef.path,
+        gemCitizenValue: citizenFlagValue,
+        gemCitizenType: typeof citizenFlagValue,
+        statusValue: citizen.status,
+        statusType: typeof citizen.status,
         availableFieldNames: Object.keys(citizen)
       });
       await signOut(auth);
-      const fieldNames = Object.keys(citizen).join(", ") || "(keine Felder)";
       loginMessage.textContent =
-        `Bürgerdokument gefunden, aber Freigabe nicht bestätigt. Felder im Dokument: ${fieldNames}. gemCitizen: Typ ${typeof citizen.gemCitizen}, Wert ${String(citizen.gemCitizen)}, Prüfung ${hasCitizenFlag ? "OK" : "FEHLER"}. status: Typ ${typeof citizen.status}, Prüfung ${hasApprovedStatus ? "OK" : "FEHLER"}.`;
+        `Freigabeprüfung fehlgeschlagen. gemCitizen/gemCitizens: Typ ${typeof citizenFlagValue}, Wert ${String(citizenFlagValue)}. status: Typ ${typeof citizen.status}, Wert ${String(citizen.status)}. Erwartet werden Boolean true und String approved.`;
       return;
     }
 
