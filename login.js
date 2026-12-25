@@ -1,12 +1,6 @@
 import { auth, db } from "./firebase.js";
-import {
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {
-  doc,
-  getDocFromServer
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const loginMethod = document.getElementById("loginMethod");
 const identifier = document.getElementById("identifier");
@@ -14,88 +8,121 @@ const identifierLabel = document.getElementById("identifierLabel");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 const passwordInput = document.getElementById("password");
+let language = "de";
 
-loginMethod.addEventListener("change", () => {
+const translations = {
+  de: {
+    eyebrow:"GEM CITIZEN ACCESS", title:"Willkommen zurück.",
+    description:"Melde dich mit deinem registrierten GOPASS!-Konto an.",
+    methodLabel:"Anmeldemethode", emailOption:"E-Mail-Adresse", gemidOption:"GEM-ID Codex",
+    emailLabel:"E-Mail-Adresse", gemidLabel:"GEM-ID Codex",
+    emailPlaceholder:"E-Mail-Adresse eingeben", gemidPlaceholder:"GEM-ID Codex eingeben",
+    passwordLabel:"Passwort", passwordPlaceholder:"Passwort eingeben", submit:"Anmelden",
+    access:"Ausschließlich für registrierte GEM-Bürger.", back:"← Zurück zur Startseite",
+    gemidUnavailable:"Die GEM-ID-Anmeldung ist noch nicht verfügbar. Bitte verwende vorerst deine registrierte E-Mail-Adresse.",
+    loading:"Anmeldung läuft ...", notFound:"Das Bürgerdokument wurde nicht gefunden. Bitte wende dich an die GEM Identity Administration.",
+    mismatch:"Die Bürgerfreigabe konnte nicht bestätigt werden. Bitte wende dich an die GEM Identity Administration.",
+    success:"Bürgerfreigabe bestätigt. Du bist angemeldet. Der geschützte GOPASS!-Bereich wird als Nächstes eingerichtet.",
+    invalid:"E-Mail-Adresse oder Passwort ist falsch.",
+    disabled:"Dieses Konto wurde durch die Administration deaktiviert.",
+    throttled:"Zu viele Versuche. Bitte warte kurz und versuche es erneut.",
+    permission:"Die Bürgerfreigabe konnte nicht geprüft werden. Bitte versuche es später erneut.",
+    generic:"Anmeldung derzeit nicht möglich. Bitte versuche es später erneut."
+  },
+  en: {
+    eyebrow:"GEM CITIZEN ACCESS", title:"Welcome back.",
+    description:"Sign in with your registered GOPASS! account.",
+    methodLabel:"Sign-in method", emailOption:"Email address", gemidOption:"GEM-ID Codex",
+    emailLabel:"Email address", gemidLabel:"GEM-ID Codex",
+    emailPlaceholder:"Enter your email address", gemidPlaceholder:"Enter your GEM-ID Codex",
+    passwordLabel:"Password", passwordPlaceholder:"Enter your password", submit:"Sign in",
+    access:"Exclusively for registered GEM citizens.", back:"← Back to homepage",
+    gemidUnavailable:"GEM-ID sign-in is not available yet. Please use your registered email address for now.",
+    loading:"Signing in ...", notFound:"The citizen record could not be found. Please contact the GEM Identity Administration.",
+    mismatch:"Citizen authorization could not be confirmed. Please contact the GEM Identity Administration.",
+    success:"Citizen authorization confirmed. You are signed in. The protected GOPASS! area will be set up next.",
+    invalid:"The email address or password is incorrect.",
+    disabled:"This account has been disabled by the administration.",
+    throttled:"Too many attempts. Please wait a moment and try again.",
+    permission:"Citizen authorization could not be checked. Please try again later.",
+    generic:"Sign-in is currently unavailable. Please try again later."
+  }
+};
+const t = key => translations[language][key] || translations.de[key] || key;
+
+function applyLanguage(nextLanguage) {
+  language = nextLanguage;
+  document.documentElement.lang = language;
+  document.title = language === "de" ? "Anmelden — GOPASS!" : "Sign in — GOPASS!";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (translations[language][key]) el.textContent = t(key);
+  });
+  document.querySelectorAll(".language-button").forEach(button => {
+    const active = button.dataset.lang === language;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  updateIdentifier();
+  loginMessage.textContent = "";
+}
+document.querySelectorAll(".language-button").forEach(button => {
+  button.addEventListener("click", () => applyLanguage(button.dataset.lang));
+});
+
+function updateIdentifier() {
   const isGemId = loginMethod.value === "gemid";
-
-  identifierLabel.textContent = isGemId ? "GEM-ID Codex" : "E-Mail-Adresse";
-  identifier.placeholder = isGemId
-    ? "GEM-ID Codex eingeben"
-    : "E-Mail-Adresse eingeben";
+  identifierLabel.textContent = t(isGemId ? "gemidLabel" : "emailLabel");
+  identifier.placeholder = t(isGemId ? "gemidPlaceholder" : "emailPlaceholder");
   identifier.type = isGemId ? "text" : "email";
-  identifier.autocomplete = "username";
   identifier.value = "";
+  passwordInput.placeholder = t("passwordPlaceholder");
+}
+loginMethod.addEventListener("change", () => {
+  updateIdentifier();
   loginMessage.textContent = "";
 });
 
-loginForm.addEventListener("submit", async (event) => {
+loginForm.addEventListener("submit", async event => {
   event.preventDefault();
   loginMessage.textContent = "";
-
   if (loginMethod.value === "gemid") {
-    loginMessage.textContent =
-      "Die GEM-ID-Anmeldung ist noch nicht verfügbar. Bitte verwende vorerst deine registrierte E-Mail-Adresse.";
+    loginMessage.textContent = t("gemidUnavailable");
     return;
   }
-
-  const email = identifier.value.trim();
-  const password = passwordInput.value;
-
-  loginMessage.textContent = "Anmeldung läuft ...";
-
+  loginMessage.textContent = t("loading");
   try {
-    const credential = await signInWithEmailAndPassword(auth, email, password);
+    const credential = await signInWithEmailAndPassword(auth, identifier.value.trim(), passwordInput.value);
     const citizenRef = doc(db, "citizens", credential.user.uid);
     const citizenSnapshot = await getDocFromServer(citizenRef);
-
     if (!citizenSnapshot.exists()) {
-      console.error("GOPASS citizen document not found", {
-        projectId: db.app.options.projectId,
-        authUid: credential.user.uid,
-        documentPath: citizenRef.path
-      });
-      const projectId = db.app.options.projectId;
-      const authUid = credential.user.uid;
+      console.error("GOPASS citizen document not found", { projectId:db.app.options.projectId, authUid:credential.user.uid, documentPath:citizenRef.path });
       await signOut(auth);
-      loginMessage.textContent =
-        `Diagnose: Bürgerdokument nicht gefunden. Projekt: ${projectId} | UID: ${authUid} | Pfad: citizens/${authUid}`;
+      loginMessage.textContent = t("notFound");
       return;
     }
-
     const citizen = citizenSnapshot.data();
-    // Accept the original singular field and the earlier plural spelling.
     const citizenFlagValue = citizen.gemCitizen ?? citizen.gemCitizens;
     const hasCitizenFlag = citizenFlagValue === true;
     const hasApprovedStatus = citizen.status === "approved";
-
     if (!hasCitizenFlag || !hasApprovedStatus) {
       console.error("GOPASS citizen authorization mismatch", {
-        projectId: db.app.options.projectId,
-        authUid: credential.user.uid,
-        documentPath: citizenRef.path,
-        gemCitizenValue: citizenFlagValue,
-        gemCitizenType: typeof citizenFlagValue,
-        statusValue: citizen.status,
-        statusType: typeof citizen.status,
-        availableFieldNames: Object.keys(citizen)
+        projectId:db.app.options.projectId, authUid:credential.user.uid, documentPath:citizenRef.path,
+        gemCitizenValue:citizenFlagValue, gemCitizenType:typeof citizenFlagValue,
+        statusValue:citizen.status, statusType:typeof citizen.status, availableFieldNames:Object.keys(citizen)
       });
       await signOut(auth);
-      loginMessage.textContent =
-        `Freigabeprüfung fehlgeschlagen. gemCitizen/gemCitizens: Typ ${typeof citizenFlagValue}, Wert ${String(citizenFlagValue)}. status: Typ ${typeof citizen.status}, Wert ${String(citizen.status)}. Erwartet werden Boolean true und String approved.`;
+      loginMessage.textContent = t("mismatch");
       return;
     }
-
-    loginMessage.textContent =
-      "Bürgerfreigabe bestätigt. Du bist angemeldet. Der geschützte GOPASS!-Bereich wird als Nächstes eingerichtet.";
+    loginMessage.textContent = t("success");
+    loginMessage.style.color = "#b9f4d0";
   } catch (error) {
-    const messages = {
-      "auth/invalid-credential": "E-Mail-Adresse oder Passwort ist falsch.",
-      "auth/user-disabled": "Dieses Konto wurde durch die Administration deaktiviert.",
-      "auth/too-many-requests": "Zu viele Versuche. Bitte warte kurz und versuche es erneut.",
-      "permission-denied": "Die Bürgerfreigabe konnte nicht geprüft werden. Bitte versuche es später erneut."
+    const keyByCode = {
+      "auth/invalid-credential":"invalid", "auth/user-disabled":"disabled",
+      "auth/too-many-requests":"throttled", "permission-denied":"permission"
     };
-
-    loginMessage.textContent =
-      messages[error.code] || "Anmeldung derzeit nicht möglich. Bitte versuche es später erneut.";
+    loginMessage.style.color = "#ffb8b8";
+    loginMessage.textContent = t(keyByCode[error.code] || "generic");
   }
 });
