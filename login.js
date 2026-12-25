@@ -1,8 +1,12 @@
-import { auth } from "./firebase.js";
+import { auth, db } from "./firebase.js";
 import {
   signInWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const loginMethod = document.getElementById("loginMethod");
 const identifier = document.getElementById("identifier");
@@ -41,18 +45,30 @@ loginForm.addEventListener("submit", async (event) => {
 
   try {
     const credential = await signInWithEmailAndPassword(auth, email, password);
+    const citizenRef = doc(db, "citizens", credential.user.uid);
+    const citizenSnapshot = await getDoc(citizenRef);
 
-    // Until the server-side GEM citizen authorization check is connected,
-    // do not grant access to any protected citizen data or dashboard.
-    await signOut(auth);
+    const citizen = citizenSnapshot.exists() ? citizenSnapshot.data() : null;
+    const isApproved =
+      citizen &&
+      citizen.gemCitizen === true &&
+      citizen.status === "approved";
+
+    if (!isApproved) {
+      await signOut(auth);
+      loginMessage.textContent =
+        "Kein GOPASS!-Zugang: Dieses Konto ist nicht als GEM-Bürger freigegeben. Bitte wende dich an die GEM Identity Administration.";
+      return;
+    }
 
     loginMessage.textContent =
-      "Die Zugangsdaten wurden bestätigt. Die staatliche Bürgerfreigabe ist noch nicht eingerichtet; deshalb wurde keine Sitzung geöffnet.";
+      "Bürgerfreigabe bestätigt. Du bist angemeldet. Der geschützte GOPASS!-Bereich wird als Nächstes eingerichtet.";
   } catch (error) {
     const messages = {
       "auth/invalid-credential": "E-Mail-Adresse oder Passwort ist falsch.",
       "auth/user-disabled": "Dieses Konto wurde durch die Administration deaktiviert.",
-      "auth/too-many-requests": "Zu viele Versuche. Bitte warte kurz und versuche es erneut."
+      "auth/too-many-requests": "Zu viele Versuche. Bitte warte kurz und versuche es erneut.",
+      "permission-denied": "Die Bürgerfreigabe konnte nicht geprüft werden. Bitte versuche es später erneut."
     };
 
     loginMessage.textContent =
