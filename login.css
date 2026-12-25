@@ -9,7 +9,7 @@
     radial-gradient(ellipse at 18% 18%, rgba(84,123,190,.34), transparent 42%),
     radial-gradient(ellipse at 84% 78%, rgba(45,157,164,.22), transparent 43%),
     linear-gradient(135deg, rgba(13,20,35,.76), rgba(17,30,48,.84)),
-    url("wallpaper.svg");
+    url("wallpaper.jpg");
   background-size: 22px 22px, auto, auto, auto, cover;
   background-position: center, center, center, center, center;
   background-attachment: fixed;
