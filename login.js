@@ -49,9 +49,16 @@ loginForm.addEventListener("submit", async (event) => {
     const citizenSnapshot = await getDoc(citizenRef);
 
     if (!citizenSnapshot.exists()) {
+      console.error("GOPASS citizen document not found", {
+        projectId: db.app.options.projectId,
+        authUid: credential.user.uid,
+        documentPath: citizenRef.path
+      });
+      const projectId = db.app.options.projectId;
+      const authUid = credential.user.uid;
       await signOut(auth);
       loginMessage.textContent =
-        "Freigabeprüfung: Für dieses Firebase-Konto wurde kein Dokument in citizens gefunden. Bitte prüfe die Dokument-ID.";
+        `Diagnose: Bürgerdokument nicht gefunden. Projekt: ${projectId} | UID: ${authUid} | Pfad: citizens/${authUid}`;
       return;
     }
 
