@@ -73,8 +73,9 @@ loginForm.addEventListener("submit", async (event) => {
         availableFieldNames: Object.keys(citizen)
       });
       await signOut(auth);
+      const fieldNames = Object.keys(citizen).join(", ") || "(keine Felder)";
       loginMessage.textContent =
-        "Freigabeprüfung: Das Bürgerdokument wurde gefunden, aber gemCitizen muss Boolean true und status muss exakt approved (String) sein. Details stehen in der Browser-Konsole.";
+        `Bürgerdokument gefunden, aber Freigabe nicht bestätigt. Felder im Dokument: ${fieldNames}. gemCitizen: Typ ${typeof citizen.gemCitizen}, Wert ${String(citizen.gemCitizen)}, Prüfung ${hasCitizenFlag ? "OK" : "FEHLER"}. status: Typ ${typeof citizen.status}, Prüfung ${hasApprovedStatus ? "OK" : "FEHLER"}.`;
       return;
     }
 
