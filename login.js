@@ -31,7 +31,7 @@ const translations = {
     passwordLabel:"Passwort", passwordPlaceholder:"Passwort eingeben", submit:"Anmelden",
     access:"Ausschließlich für registrierte GEM-Bürger.", back:"← Zurück zur Startseite",
     gemidUnavailable:"Die GEM-ID-Anmeldung ist noch nicht verfügbar. Bitte verwende vorerst deine registrierte E-Mail-Adresse.",
-    loading:"Anmeldung läuft ...", notFound:"Das Bürgerdokument wurde nicht gefunden. Bitte wende dich an die GEM Identity Administration.",
+    loading:"Anmeldung läuft ...", notFound:"Das Bürgerdokument wurde unter der erwarteten Dokument-ID nicht gefunden.", firestoreReadError:"Firestore konnte das Bürgerdokument nicht lesen. Fehlercode",
     mismatch:"Die Bürgerfreigabe konnte nicht bestätigt werden. Bitte wende dich an die GEM Identity Administration.",
     success:"Bürgerfreigabe bestätigt. Du bist angemeldet. Der geschützte GOPASS!-Bereich wird als Nächstes eingerichtet.",
     resetPrompt:"Gib zuerst deine E-Mail-Adresse ein.", resetSending:"Reset-E-Mail wird gesendet ...", resetSent:"Falls ein Konto zu dieser Adresse gehört, wurde eine E-Mail zum Zurücksetzen versendet.", resetError:"Die Reset-E-Mail konnte nicht versendet werden. Bitte prüfe die Adresse.",
@@ -50,7 +50,7 @@ const translations = {
     passwordLabel:"Password", passwordPlaceholder:"Enter your password", submit:"Sign in",
     access:"Exclusively for registered GEM citizens.", back:"← Back to homepage",
     gemidUnavailable:"GEM-ID sign-in is not available yet. Please use your registered email address for now.",
-    loading:"Signing in ...", notFound:"The citizen record could not be found. Please contact the GEM Identity Administration.",
+    loading:"Signing in ...", notFound:"The citizen record was not found at the expected document ID.", firestoreReadError:"Firestore could not read the citizen record. Error code",
     mismatch:"Citizen authorization could not be confirmed. Please contact the GEM Identity Administration.",
     success:"Citizen authorization confirmed. You are signed in. The protected GOPASS! area will be set up next.",
     resetPrompt:"Enter your email address first.", resetSending:"Sending password reset email ...", resetSent:"If an account exists for this address, a password reset email has been sent.", resetError:"Could not send the reset email. Please check the address.",
@@ -128,7 +128,20 @@ loginForm.addEventListener("submit", async event => {
   try {
     const credential = await signInWithEmailAndPassword(auth, identifier.value.trim(), passwordInput.value);
     const citizenRef = doc(db, "citizens", credential.user.uid);
-    const citizenSnapshot = await getDocFromServer(citizenRef);
+    let citizenSnapshot;
+    try {
+      citizenSnapshot = await getDocFromServer(citizenRef);
+    } catch (firestoreError) {
+      console.error("GOPASS Firestore citizen read failed", {
+        code:firestoreError.code || "unknown", message:firestoreError.message || "No message",
+        projectId:db.app.options.projectId, databaseId:"(default)", authUid:credential.user.uid,
+        documentPath:citizenRef.path
+      });
+      await signOut(auth);
+      loginMessage.style.color = "#ffb8b8";
+      loginMessage.textContent = `${t("firestoreReadError")} ${firestoreError.code || "unknown"}`;
+      return;
+    }
     if (!citizenSnapshot.exists()) {
       console.error("GOPASS citizen document not found", { projectId:db.app.options.projectId, authUid:credential.user.uid, documentPath:citizenRef.path });
       await signOut(auth);
