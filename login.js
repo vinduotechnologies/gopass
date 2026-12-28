@@ -1,5 +1,5 @@
 import { auth, db } from "./firebase.js";
-import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const loginMethod = document.getElementById("loginMethod");
@@ -9,6 +9,7 @@ const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 const passwordInput = document.getElementById("password");
 const gemidLogin = document.getElementById("gemidLogin");
+const forgotPassword = document.getElementById("forgotPassword");
 gemidLogin.addEventListener("click", () => {
   const switchingToGemId = loginMethod.value !== "gemid";
   loginMethod.value = switchingToGemId ? "gemid" : "email";
@@ -33,6 +34,7 @@ const translations = {
     loading:"Anmeldung läuft ...", notFound:"Das Bürgerdokument wurde nicht gefunden. Bitte wende dich an die GEM Identity Administration.",
     mismatch:"Die Bürgerfreigabe konnte nicht bestätigt werden. Bitte wende dich an die GEM Identity Administration.",
     success:"Bürgerfreigabe bestätigt. Du bist angemeldet. Der geschützte GOPASS!-Bereich wird als Nächstes eingerichtet.",
+    resetPrompt:"Gib zuerst deine E-Mail-Adresse ein.", resetSending:"Reset-E-Mail wird gesendet ...", resetSent:"Falls ein Konto zu dieser Adresse gehört, wurde eine E-Mail zum Zurücksetzen versendet.", resetError:"Die Reset-E-Mail konnte nicht versendet werden. Bitte prüfe die Adresse.",
     invalid:"E-Mail-Adresse oder Passwort ist falsch.",
     disabled:"Dieses Konto wurde durch die Administration deaktiviert.",
     throttled:"Zu viele Versuche. Bitte warte kurz und versuche es erneut.",
@@ -51,6 +53,7 @@ const translations = {
     loading:"Signing in ...", notFound:"The citizen record could not be found. Please contact the GEM Identity Administration.",
     mismatch:"Citizen authorization could not be confirmed. Please contact the GEM Identity Administration.",
     success:"Citizen authorization confirmed. You are signed in. The protected GOPASS! area will be set up next.",
+    resetPrompt:"Enter your email address first.", resetSending:"Sending password reset email ...", resetSent:"If an account exists for this address, a password reset email has been sent.", resetError:"Could not send the reset email. Please check the address.",
     invalid:"The email address or password is incorrect.",
     disabled:"This account has been disabled by the administration.",
     throttled:"Too many attempts. Please wait a moment and try again.",
@@ -91,6 +94,24 @@ function updateIdentifier() {
   identifier.value = "";
   passwordInput.placeholder = t("passwordPlaceholder");
 }
+forgotPassword.addEventListener("click", async () => {
+  const email = identifier.value.trim();
+  if (loginMethod.value !== "email" || !email) {
+    loginMessage.textContent = t("resetPrompt");
+    identifier.focus();
+    return;
+  }
+  loginMessage.style.color = "rgba(237,248,255,.9)";
+  loginMessage.textContent = t("resetSending");
+  try {
+    await sendPasswordResetEmail(auth, email);
+    loginMessage.textContent = t("resetSent");
+  } catch (error) {
+    console.error("GOPASS password reset failed", error);
+    loginMessage.textContent = t("resetError");
+  }
+});
+
 loginMethod.addEventListener("change", () => {
   updateIdentifier();
   loginMessage.textContent = "";
