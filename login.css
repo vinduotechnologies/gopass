@@ -14,8 +14,8 @@
   color:#f7fbff;
   font-family:Inter, "Segoe UI", Arial, sans-serif;
   background:
-    linear-gradient(118deg, rgba(5,31,49,.78), rgba(11,73,103,.42) 48%, rgba(12,48,75,.62)),
-    url("assets/gopass-background.jpg") center center / cover fixed no-repeat;
+    linear-gradient(118deg, rgba(5,31,49,.20), rgba(11,73,103,.10) 48%, rgba(12,48,75,.22)),
+    url("assets/gopass-coastal-wallpaper.svg") center center / cover fixed no-repeat;
   position:relative;
   isolation:isolate;
 }
@@ -65,9 +65,9 @@
 }
 .brand-full {
   display:block;
-  width:190px;
+  width:148px;
   max-width:100%;
-  max-height:56px;
+  max-height:44px;
   object-fit:contain;
   object-position:center;
   transform:none;
@@ -277,7 +277,7 @@
     border-radius:17px;
   }
   .brand { padding:6px 9px; border-radius:10px; }
-  .brand-full { width:clamp(112px,34vw,156px); max-height:43px; }
+  .brand-full { width:clamp(96px,28vw,126px); max-height:36px; }
   .brand-mini { display:none; }
   .topbar-right { gap:8px; }
   .login-topbar .official {
