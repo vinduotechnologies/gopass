@@ -145,7 +145,7 @@ loginForm.addEventListener("submit", async event => {
     if (!citizenSnapshot.exists()) {
       console.error("GOPASS citizen document not found", { projectId:db.app.options.projectId, authUid:credential.user.uid, documentPath:citizenRef.path });
       await signOut(auth);
-      loginMessage.textContent = t("notFound");
+      loginMessage.textContent = `${t("notFound")} (UID: ${credential.user.uid})`;
       return;
     }
     const citizen = citizenSnapshot.data();
