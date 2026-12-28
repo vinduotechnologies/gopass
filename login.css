@@ -320,3 +320,45 @@
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
+
+
+/* Minimal login polish */
+.login-card {
+  animation:card-arrive .75s cubic-bezier(.2,.75,.25,1) both;
+}
+.login-card h1 { margin-bottom:30px; }
+.method-state {
+  position:absolute !important;
+  width:1px !important;
+  height:1px !important;
+  min-height:1px !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+.gemid-link {
+  display:block;
+  margin:22px auto 0;
+  padding:7px 10px;
+  border:0;
+  background:transparent;
+  color:rgba(222,244,255,.62);
+  font:500 12px "Segoe UI",Inter,Arial,sans-serif;
+  letter-spacing:.15px;
+  cursor:pointer;
+  transition:color .3s ease, transform .3s ease, opacity .3s ease;
+}
+.gemid-link:hover {
+  color:#e7f8ff;
+  transform:translateY(-1px);
+}
+.login-card input, .submit-button, .login-card {
+  transition:transform .35s cubic-bezier(.2,.75,.25,1), box-shadow .35s ease, border-color .3s ease;
+}
+@keyframes card-arrive {
+  from { opacity:0; transform:translateY(14px) scale(.985); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .login-card { animation:none; }
+  .gemid-link, .submit-button { transition:none; }
+}
