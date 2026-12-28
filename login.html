@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#155b7c">
   <title>Anmelden — GOPASS!</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="login.css?v=20261228-logo-panel-removed-5">
+  <link rel="stylesheet" href="login.css?v=20261228-smooth-minimal-6">
 </head>
 <body class="login-page">
   <header class="login-topbar">
@@ -25,16 +25,9 @@
   </header>
   <main class="login-main">
     <section class="login-card">
-      <div class="card-mark" aria-hidden="true">✦</div>
-      <div class="eyebrow" data-i18n="eyebrow">GEM CITIZEN ACCESS</div>
       <h1 data-i18n="title">Anmelden</h1>
-      <p class="description" data-i18n="description">Melde dich mit deinem registrierten GOPASS!-Konto an.</p>
       <form id="loginForm">
-        <label for="loginMethod" data-i18n="methodLabel">Anmeldemethode</label>
-        <select id="loginMethod">
-          <option value="email" data-i18n="emailOption">E-Mail-Adresse</option>
-          <option value="gemid" data-i18n="gemidOption">GEM-ID Codex</option>
-        </select>
+        <select id="loginMethod" class="method-state" aria-hidden="true" tabindex="-1"><option value="email">E-Mail-Adresse</option><option value="gemid">GEM-ID Codex</option></select>
         <label for="identifier" id="identifierLabel" data-i18n="emailLabel">E-Mail-Adresse</label>
         <input id="identifier" type="email" placeholder="E-Mail-Adresse eingeben" autocomplete="username" required>
         <label for="password" data-i18n="passwordLabel">Passwort</label>
@@ -42,7 +35,7 @@
         <button class="submit-button" type="submit"><span data-i18n="submit">Anmelden</span><span aria-hidden="true">→</span></button>
         <p id="loginMessage" role="status" aria-live="polite"></p>
       </form>
-      <div class="access-note" data-i18n="access">Ausschließlich für registrierte GEM-Bürger.</div>
+      <button class="gemid-link" id="gemidLogin" type="button">Mit GEM-ID Codex anmelden</button>
     </section>
   </main>
   <footer class="login-footer">
