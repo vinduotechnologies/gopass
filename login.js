@@ -10,9 +10,12 @@ const loginMessage = document.getElementById("loginMessage");
 const passwordInput = document.getElementById("password");
 const gemidLogin = document.getElementById("gemidLogin");
 gemidLogin.addEventListener("click", () => {
-  loginMethod.value = loginMethod.value === "gemid" ? "email" : "gemid";
+  const switchingToGemId = loginMethod.value !== "gemid";
+  loginMethod.value = switchingToGemId ? "gemid" : "email";
   updateIdentifier();
   loginMessage.textContent = "";
+  gemidLogin.textContent = switchingToGemId ? "Mit E-Mail-Adresse anmelden" : "Mit GEM-ID Codex anmelden";
+  gemidLogin.setAttribute("aria-pressed", String(switchingToGemId));
   identifier.focus();
 });
 let language = "de";
@@ -82,6 +85,9 @@ function updateIdentifier() {
   identifierLabel.textContent = t(isGemId ? "gemidLabel" : "emailLabel");
   identifier.placeholder = t(isGemId ? "gemidPlaceholder" : "emailPlaceholder");
   identifier.type = isGemId ? "text" : "email";
+  identifier.inputMode = isGemId ? "text" : "email";
+  identifier.autocomplete = isGemId ? "off" : "username";
+  identifier.removeAttribute("pattern");
   identifier.value = "";
   passwordInput.placeholder = t("passwordPlaceholder");
 }
