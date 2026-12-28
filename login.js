@@ -94,7 +94,7 @@ function updateIdentifier() {
   identifier.value = "";
   passwordInput.placeholder = t("passwordPlaceholder");
 }
-forgotPassword.addEventListener("click", async () => {
+forgotPassword?.addEventListener("click", async () => {
   const email = identifier.value.trim();
   if (loginMethod.value !== "email" || !email) {
     loginMessage.textContent = t("resetPrompt");
@@ -153,7 +153,7 @@ loginForm.addEventListener("submit", async event => {
     loginMessage.style.color = "#b9f4d0";
   } catch (error) {
     const keyByCode = {
-      "auth/invalid-credential":"invalid", "auth/user-disabled":"disabled",
+      "auth/invalid-credential":"invalid", "auth/wrong-password":"invalid", "auth/user-not-found":"invalid", "auth/invalid-email":"invalid", "auth/invalid-login-credentials":"invalid", "auth/user-disabled":"disabled",
       "auth/too-many-requests":"throttled", "permission-denied":"permission"
     };
     loginMessage.style.color = "#ffb8b8";
