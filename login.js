@@ -8,12 +8,19 @@ const identifierLabel = document.getElementById("identifierLabel");
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 const passwordInput = document.getElementById("password");
+const gemidLogin = document.getElementById("gemidLogin");
+gemidLogin.addEventListener("click", () => {
+  loginMethod.value = loginMethod.value === "gemid" ? "email" : "gemid";
+  updateIdentifier();
+  loginMessage.textContent = "";
+  identifier.focus();
+});
 let language = "de";
 
 const translations = {
   de: {
     eyebrow:"GEM CITIZEN ACCESS", title:"Willkommen zurück.",
-    description:"Melde dich mit deinem registrierten GOPASS!-Konto an.",
+    description:"",
     methodLabel:"Anmeldemethode", emailOption:"E-Mail-Adresse", gemidOption:"GEM-ID Codex",
     emailLabel:"E-Mail-Adresse", gemidLabel:"GEM-ID Codex",
     emailPlaceholder:"E-Mail-Adresse eingeben", gemidPlaceholder:"GEM-ID Codex eingeben",
@@ -31,7 +38,7 @@ const translations = {
   },
   en: {
     eyebrow:"GEM CITIZEN ACCESS", title:"Welcome back.",
-    description:"Sign in with your registered GOPASS! account.",
+    description:"",
     methodLabel:"Sign-in method", emailOption:"Email address", gemidOption:"GEM-ID Codex",
     emailLabel:"Email address", gemidLabel:"GEM-ID Codex",
     emailPlaceholder:"Enter your email address", gemidPlaceholder:"Enter your GEM-ID Codex",
