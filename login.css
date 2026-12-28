@@ -362,3 +362,18 @@
   .login-card { animation:none; }
   .gemid-link, .submit-button { transition:none; }
 }
+
+
+.forgot-password {
+  display:block;
+  margin:12px 0 -7px auto;
+  padding:4px 0;
+  border:0;
+  background:transparent;
+  color:rgba(222,244,255,.72);
+  font:500 12px "Segoe UI",Inter,Arial,sans-serif;
+  cursor:pointer;
+  transition:color .25s ease, transform .25s ease;
+}
+.forgot-password:hover { color:#fff; transform:translateY(-1px); }
+.forgot-password:focus-visible { outline:2px solid #d4f4ff; outline-offset:4px; border-radius:4px; }
